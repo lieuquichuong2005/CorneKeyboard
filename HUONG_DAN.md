@@ -133,6 +133,8 @@ Vị trí các phím:
 | `&bt BT_CLR` | Xoá ghép nối của profile Bluetooth đang chọn | |
 | `&out OUT_USB` / `&out OUT_BLE` | Chuyển giữa USB và Bluetooth | |
 | `&rgb_ug RGB_TOG` | Bật/tắt đèn RGB | |
+| `&mkp LCLK` / `&mkp RCLK` | Click chuột trái / phải | |
+| `&mmv MOVE_LEFT` | Di chuyển con trỏ chuột (`MOVE_UP`, `MOVE_DOWN`, `MOVE_RIGHT`) | |
 | `&sys_reset` | Khởi động lại bàn phím | |
 | `&bootloader` | Vào chế độ nạp firmware (thay cho bấm reset 2 lần) | |
 | `&studio_unlock` | Mở khoá ZMK Studio | |
@@ -239,7 +241,7 @@ Quy tắc: `TEN_TUY_CHON=y` là **bật**, `=n` là **tắt**. Thêm `#` ở đ�
 | `CONFIG_ZMK_STUDIO=y` | Cho phép sửa keymap bằng ZMK Studio, không cần build lại |
 | `CONFIG_ZMK_DISPLAY=y` | Bật màn hình |
 | `CONFIG_ZMK_RGB_UNDERGLOW=y` + `CONFIG_WS2812_STRIP=y` | Bật đèn RGB (chỉ khi bàn phím có LED) |
-| `CONFIG_ZMK_MOUSE=y` | Cho phép phím điều khiển chuột |
+| `CONFIG_ZMK_POINTING=y` | Cho phép phím điều khiển chuột (`&mkp`, `&mmv`). Đang bật |
 | `CONFIG_ZMK_KSCAN_DEBOUNCE_PRESS_MS=1` | Độ trễ chống dội phím: số càng nhỏ phản hồi càng nhanh |
 
 > ⚠️ Tên bàn phím khi dò Bluetooth đang được đặt trong `build.yaml` (`-DCONFIG_ZMK_KEYBOARD_NAME=\"Corne\"`). Muốn đổi tên thì sửa ở đó. Tên tối đa 16 ký tự.
