@@ -38,7 +38,7 @@ Hầu như lúc nào bạn cũng chỉ sửa **2 file**:
 
 | File | Tác dụng | Có nên sửa? |
 |------|----------|-------------|
-| `build.yaml` | **Danh sách firmware cần build.** Mỗi khối `- board: ... shield: ...` tạo ra một file `.uf2` | ✅ Nên xoá bớt các dòng không dùng để build nhanh hơn |
+| `build.yaml` | **Danh sách firmware cần build.** Mỗi khối `- board: ... shield: ...` tạo ra một file `.uf2`. Hiện chỉ build cho nice!nano v2 + OLED | ⚠️ Khi đổi tên Bluetooth, bật RGB hoặc đổi phần cứng |
 | `README.md` | Giới thiệu repo | Tùy ý |
 | `HUONG_DAN.md` | File bạn đang đọc | Tùy ý |
 | `.gitignore`, `.gitattributes` | Cấu hình git | ❌ |
@@ -242,32 +242,34 @@ Quy tắc: `TEN_TUY_CHON=y` là **bật**, `=n` là **tắt**. Thêm `#` ở đ�
 | `CONFIG_ZMK_MOUSE=y` | Cho phép phím điều khiển chuột |
 | `CONFIG_ZMK_KSCAN_DEBOUNCE_PRESS_MS=1` | Độ trễ chống dội phím: số càng nhỏ phản hồi càng nhanh |
 
-> ⚠️ Tên bàn phím khi dò Bluetooth đang được đặt trong `build.yaml` (`-DCONFIG_ZMK_KEYBOARD_NAME=\"Nice_Corne_View\"`). Muốn đổi tên thì sửa ở đó. Tên tối đa 16 ký tự.
+> ⚠️ Tên bàn phím khi dò Bluetooth đang được đặt trong `build.yaml` (`-DCONFIG_ZMK_KEYBOARD_NAME=\"Corne\"`). Muốn đổi tên thì sửa ở đó. Tên tối đa 16 ký tự.
 
 ---
 
-## 5. Rút gọn `build.yaml` (khuyên làm)
+## 5. File `build.yaml`
 
-Hiện tại `build.yaml` build tới 23 bản firmware (khoảng 20–30 phút). Bạn chỉ cần **2–3 bản** đúng với phần cứng của mình. Ví dụ nếu bạn dùng **nice!nano v2 + nice!view**, chỉ giữ lại:
+`build.yaml` đã được rút gọn cho đúng phần cứng của bạn (**nice!nano v2 + OLED 128x32**). Nó chỉ build 3 file:
 
 ```yaml
 include:
   - board: nice_nano_v2
-    shield: corne_left nice_view_adapter nice_epaper
+    shield: corne_left nice_oled
     cmake-args: -DCONFIG_ZMK_KEYBOARD_NAME=\"Corne\"
-    artifact-name: corne_left
+    artifact-name: corne_left_oled
     snippet: studio-rpc-usb-uart
   - board: nice_nano_v2
-    shield: corne_right nice_view_adapter nice_epaper
-    artifact-name: corne_right
+    shield: corne_right nice_oled
+    artifact-name: corne_right_oled
   - board: nice_nano_v2
     shield: settings_reset
     artifact-name: settings_reset
 ```
 
 Giải thích:
-- `board`: loại chip (nice_nano_v2, puchi_ble_v1, seeeduino_xiao_ble).
-- `shield`: loại bàn phím + màn hình. Dùng `nice_view_adapter nice_epaper` cho nice!view, `nice_oled` cho màn OLED. Nếu không có màn hình thì chỉ ghi `corne_left`.
+- `board`: loại chip. Của bạn là `nice_nano_v2`.
+- `shield`: loại bàn phím + màn hình. `nice_oled` là màn OLED nhỏ; nếu đổi sang nice!view thì dùng `nice_view_adapter nice_epaper`; nếu không có màn hình thì chỉ ghi `corne_left`.
+- **Đổi tên Bluetooth:** sửa chữ `Corne` trong dòng `cmake-args`, tối đa 16 ký tự.
+- **Bàn phím có đèn LED RGB?** Thêm `rgb-config` vào snippet của **cả hai nửa**, ví dụ `snippet: rgb-config studio-rpc-usb-uart` cho nửa trái và `snippet: rgb-config` cho nửa phải.
 - `artifact-name`: tên file `.uf2` khi build ra.
 - `snippet: studio-rpc-usb-uart`: cho phép ZMK Studio kết nối qua USB (chỉ cần ở nửa trái).
 - **Thụt lề rất quan trọng** trong file YAML. Dùng dấu cách, không dùng Tab.
@@ -304,4 +306,4 @@ Firmware này đã bật ZMK Studio, nên bạn có thể đổi phím bằng gi
 | Build đỏ, báo `undeclared` | Gõ sai tên phím. Tra lại ở https://zmk.dev/docs/codes |
 | Nửa phải không gõ được | Chạy `settings_reset` cho cả hai nửa, nạp lại firmware, rồi reset cả hai cùng lúc |
 | Máy tính không thấy Bluetooth | Vào layer LOW, bấm `BTCLR`, rồi xoá thiết bị trên máy tính và ghép nối lại |
-| Màn hình không sáng | Kiểm tra bạn đã nạp đúng bản `_view` (nice!view) hay `_oled` (OLED) chưa |
+| Màn hình không sáng | Kiểm tra lại file đã nạp (`corne_left_oled` / `corne_right_oled`), chân hàn màn OLED, và trong `config/corne.conf` phải có `CONFIG_ZMK_DISPLAY=y` |

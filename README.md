@@ -6,14 +6,14 @@ Cấu hình gốc lấy từ [mctechnology17/zmk-config](https://github.com/mcte
 
 > 📖 **Mới bắt đầu?** Đọc [HUONG_DAN.md](HUONG_DAN.md). File này giải thích tác dụng của từng file và cách tự đổi phím từng bước.
 
-## Phần cứng được hỗ trợ
+## Phần cứng
 
-| Mạch (board)         | Màn hình                  | Kiểu kết nối                      |
-|----------------------|---------------------------|-----------------------------------|
-| `nice_nano_v2`       | nice!view hoặc OLED       | Trái làm "trung tâm" (central)    |
-| `puchi_ble_v1`       | nice!view hoặc OLED       | Trái làm "trung tâm" (central)    |
-| `nice_nano_v2`/`puchi_ble_v1` | nice!view hoặc OLED | Dùng dongle: hai nửa đều là "peripheral" |
-| `seeeduino_xiao_ble` | Không có / OLED           | Làm dongle cắm USB                |
+- **Mạch:** nice!nano v2 (`nice_nano_v2`)
+- **Màn hình:** OLED 128x32 (SSD1306), dùng module `nice_oled`
+- **Kết nối:** nửa trái là "trung tâm" (central, kết nối với máy tính), nửa phải kết nối với nửa trái qua Bluetooth
+- **Tên Bluetooth:** `Corne`
+
+> Thư mục `boards/shields/corne/` vẫn giữ định nghĩa cho dongle và các mạch khác (puchi_ble, xiao). Muốn dùng thì thêm lại vào `build.yaml`.
 
 ## Sơ đồ phím mặc định
 
@@ -28,20 +28,21 @@ Cấu hình gốc lấy từ [mctechnology17/zmk-config](https://github.com/mcte
 1. Sửa file trong thư mục `config/` (xem [HUONG_DAN.md](HUONG_DAN.md)), rồi commit và push lên GitHub.
 2. Mở tab **Actions** của repo và chờ job **Build** chạy xong (biểu tượng ✅ xanh).
 3. Bấm vào lần chạy đó, kéo xuống mục **Artifacts** để tải file `firmware.zip`.
-4. Giải nén, chọn đúng file `.uf2` theo mạch và màn hình của bạn, ví dụ:
-   - `nice_corne_left_view.uf2` + `nice_corne_right_view.uf2` (nice!nano + nice!view)
-   - `nice_corne_left_oled.uf2` + `nice_corne_right_oled.uf2` (nice!nano + OLED)
+4. Giải nén ra 3 file:
+   - `corne_left_oled.uf2`: nạp cho nửa **trái**
+   - `corne_right_oled.uf2`: nạp cho nửa **phải**
+   - `settings_reset.uf2`: chỉ dùng khi cần xoá ghép nối
 
 ## Cách nạp firmware (flash)
 
 1. Cắm nửa **trái** vào máy tính bằng cáp USB.
 2. Bấm nút reset **2 lần thật nhanh**. Máy tính sẽ hiện một ổ đĩa USB mới (ví dụ `NICENANO`).
-3. Kéo thả file `..._left_....uf2` vào ổ đĩa đó. Bàn phím tự khởi động lại.
-4. Làm tương tự với nửa **phải** bằng file `..._right_....uf2`.
+3. Kéo thả file `corne_left_oled.uf2` vào ổ đĩa đó. Bàn phím tự khởi động lại.
+4. Làm tương tự với nửa **phải** bằng file `corne_right_oled.uf2`.
 
 ### Khi hai nửa không kết nối được với nhau
 
-1. Nạp `nice_settings_reset.uf2` (hoặc `puchi_`/`xiao_` tùy mạch) vào **cả hai nửa**.
+1. Nạp `settings_reset.uf2` vào **cả hai nửa**.
 2. Nạp lại firmware trái và phải như bình thường.
 3. Bấm reset cả hai nửa **cùng lúc**.
 
