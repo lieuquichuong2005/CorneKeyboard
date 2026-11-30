@@ -248,6 +248,103 @@ Quy tắc: `TEN_TUY_CHON=y` là **bật**, `=n` là **tắt**. Thêm `#` ở đ�
 
 ---
 
+## 4b. Tùy chỉnh màn hình OLED
+
+Màn hình được điều khiển bởi module **nice_oled** ([mctechnology17/zmk-nice-oled](https://github.com/mctechnology17/zmk-nice-oled)). Module này được khai báo trong `config/west.yml` và bật trong `build.yaml` bằng chữ `nice_oled` ở dòng `shield`.
+
+Bạn **không cần viết code**. Mọi tùy chỉnh đều là bật/tắt tùy chọn trong `config/corne.conf`. Ở cuối file đó đã có sẵn khối `### OLED (nice_oled)` với các dòng đang tắt (có `#` ở đầu). Muốn dùng dòng nào thì xoá dấu `#`, commit và push, rồi nạp firmware mới.
+
+### Hai màn hình hiển thị khác nhau
+
+| Màn hình | Đang hiển thị (mặc định) |
+|----------|--------------------------|
+| **Trái** (central, nửa kết nối với máy tính) | Pin, USB/Bluetooth + profile đang dùng, tên layer (BAS/LOW/RAI), tốc độ gõ (WPM) với **Bongo Cat**, biểu tượng phím Ctrl/Shift/Alt/Win đang giữ, trạng thái CapsLock |
+| **Phải** (peripheral) | Pin + hoạt hình **con mèo** |
+
+`config/corne.conf` áp dụng cho **cả hai nửa**. Tùy chọn của màn trái thì nửa phải bỏ qua, và ngược lại, nên bạn cứ ghi chung một file.
+
+### Đổi hoạt hình màn hình PHẢI
+
+Chỉ bật **một** hoạt hình. Hoạt hình mặc định là con mèo; muốn đổi thì tắt mèo và bật cái khác:
+
+```ini
+CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_CAT=n
+CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_POKEMON=y
+```
+
+| Tùy chọn | Hiển thị |
+|----------|----------|
+| `..._ANIMATION_PERIPHERAL_CAT` | Con mèo (mặc định) |
+| `..._ANIMATION_PERIPHERAL_POKEMON` | Pokémon |
+| `..._ANIMATION_PERIPHERAL_SPACEMAN` | Phi hành gia |
+| `..._ANIMATION_PERIPHERAL_GEM` | Viên đá quý |
+| `..._ANIMATION_PERIPHERAL_HEAD` | Hoạt hình cái đầu |
+| `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL=n` + `CONFIG_NICE_OLED_WIDGET_STATIC_IMAGE_PERIPHERAL=y` | Ảnh tĩnh (ít tốn pin hơn hoạt hình) |
+| `CONFIG_NICE_OLED_WIDGET_ANIMATION_PERIPHERAL_SMART_BATTERY=y` | Chỉ chạy hoạt hình khi đủ pin, để tiết kiệm pin |
+
+(`...` = `CONFIG_NICE_OLED_WIDGET`)
+
+### Đổi hiển thị tốc độ gõ (WPM) ở màn TRÁI
+
+| Tùy chọn | Hiển thị |
+|----------|----------|
+| `CONFIG_NICE_OLED_WIDGET_WPM_BONGO_CAT=y` | Mèo Bongo gõ trống theo tốc độ gõ (mặc định) |
+| `CONFIG_NICE_OLED_WIDGET_WPM_LUNA=y` | Chú chó Luna chạy theo tốc độ gõ (nhớ tắt Bongo Cat) |
+| `CONFIG_NICE_OLED_WIDGET_WPM_NUMBER=y` | Hiện con số WPM |
+| `CONFIG_NICE_OLED_WIDGET_WPM_SPEEDOMETER=y` | Đồng hồ tốc độ |
+| `CONFIG_NICE_OLED_WIDGET_WPM_GRAPH=y` | Biểu đồ WPM |
+| `CONFIG_NICE_OLED_WIDGET_WPM=n` | Tắt hẳn phần WPM |
+
+### Biểu tượng phím Ctrl/Shift/Alt/Win (màn TRÁI)
+
+Mặc định module dùng biểu tượng **kiểu macOS** (⌘ ⌥). Nếu dùng Windows thì nên đổi:
+
+```ini
+CONFIG_NICE_OLED_WIDGET_MODIFIERS_INDICATORS_FIXED_SYMBOL_MACOS=n
+CONFIG_NICE_OLED_WIDGET_MODIFIERS_INDICATORS_FIXED_SYMBOL_WINDOWS=y
+```
+
+Muốn hiện chữ `C S A G` thay cho biểu tượng thì thêm:
+
+```ini
+CONFIG_NICE_OLED_WIDGET_MODIFIERS_INDICATORS_FIXED_SYMBOL=n
+CONFIG_NICE_OLED_WIDGET_MODIFIERS_INDICATORS_FIXED_LETTER=y
+```
+
+Muốn tắt hẳn phần này: `CONFIG_NICE_OLED_WIDGET_MODIFIERS_INDICATORS=n`.
+
+### Các tùy chọn khác
+
+| Tùy chọn | Tác dụng |
+|----------|----------|
+| `CONFIG_NICE_OLED_WIDGET_INVERTED=y` | Đảo màu (nền sáng, chữ tối) |
+| `CONFIG_NICE_OLED_WIDGET_PROFILE_BIG=y` | Số profile Bluetooth hiển thị to hơn |
+| `CONFIG_NICE_OLED_WIDGET_LAYER=n` | Ẩn tên layer |
+| `CONFIG_NICE_OLED_WIDGET_HID_INDICATORS=n` | Ẩn trạng thái CapsLock |
+| `CONFIG_NICE_OLED_WIDGET_CENTRAL_SHOW_BATTERY_PERIPHERAL_AND_CENTRAL=y` | Màn trái hiện pin của **cả hai nửa** (thử nghiệm) |
+| `CONFIG_NICE_OLED_SHOW_SLEEP_ART_ON_SLEEP=y` | Hiện ảnh khi bàn phím ngủ |
+| `CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE=y` | **Tắt màn hình khi không gõ** (tiết kiệm pin rất nhiều; mặc định OLED luôn sáng) |
+
+### Tên layer trên màn hình
+
+Màn trái hiển thị tên layer lấy từ dòng `display-name` trong `config/corne.keymap`. Muốn đổi thì sửa ở đó, ví dụ:
+
+```c
+lower_layer {
+    display-name = "NUM";
+```
+
+Tên nên ngắn (3–4 ký tự) vì màn hình chỉ rộng 32 pixel.
+
+### Lưu ý
+
+- **Pin:** OLED sáng liên tục và hoạt hình làm hao pin nhanh hơn. Nếu pin tụt nhanh, bật `CONFIG_ZMK_DISPLAY_BLANK_ON_IDLE=y` hoặc dùng ảnh tĩnh cho màn phải.
+- **Phiên bản module:** `config/west.yml` đang ghim module nice_oled ở một phiên bản cụ thể (dòng `revision:`). Danh sách tùy chọn ở trên đúng cho phiên bản đó. Nếu đổi `revision` sang bản mới hơn, tên tùy chọn có thể khác; xem lại [README của module](https://github.com/mctechnology17/zmk-nice-oled).
+- **Muốn dùng ảnh của riêng bạn** (logo, hoạt hình tự vẽ) thì phải fork module, chuyển ảnh sang mã C 1-bit bằng [LVGL Image Converter](https://lvgl.io/tools/imageconverter) rồi sửa code trong thư mục `assets/`. Đây là phần nâng cao, cần biết lập trình C cơ bản.
+- **Build lỗi sau khi bật tùy chọn?** Thường là gõ sai tên. Tên phải viết HOA, không có dấu cách quanh dấu `=`.
+
+---
+
 ## 5. File `build.yaml`
 
 `build.yaml` đã được rút gọn cho đúng phần cứng của bạn (**nice!nano v2 + OLED 128x32**). Nó chỉ build 3 file:

@@ -2,8 +2,6 @@
 
 Cấu hình firmware [ZMK](https://zmk.dev) cho bàn phím **Corne (crkbd)** không dây, 42 phím (6 cột × 3 hàng + 3 phím ngón cái mỗi bên).
 
-Cấu hình gốc lấy từ [mctechnology17/zmk-config](https://github.com/mctechnology17/zmk-config) và chỉ giữ lại phần dành cho Corne.
-
 > 📖 **Mới bắt đầu?** Đọc [HUONG_DAN.md](HUONG_DAN.md). File này giải thích tác dụng của từng file và cách tự đổi phím từng bước.
 
 ## Phần cứng
